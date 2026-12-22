@@ -1,9 +1,12 @@
 """LiteLens local web app and command-line converter."""
 
 import argparse
+import webbrowser
 from pathlib import Path
+from threading import Thread
 
 from flask import Flask, render_template, request
+from werkzeug.serving import make_server
 
 from graph import diagram
 from model import parse_model, text_report
@@ -77,8 +80,16 @@ def main():
     )
     parser.add_argument("-o", "--output-dir", type=Path, default=Path("exports"))
     parser.add_argument("--port", type=int, default=5000, help="Local web app port (default 5000)")
+    parser.add_argument("--open-browser", action="store_true", help="Open the app in your browser")
     args = parser.parse_args()
-    if args.model is None:
+    if args.model is None and args.open_browser:
+        # Bind first so the browser always gets the port assigned to this instance.
+        with make_server("127.0.0.1", args.port, app, threaded=True) as server:
+            url = f"http://127.0.0.1:{server.server_port}/"
+            print(f"LiteLens is running at {url}  Press Ctrl+C to stop.", flush=True)
+            Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+            server.serve_forever()
+    elif args.model is None:
         app.run(host="127.0.0.1", port=args.port, debug=False)
     else:
         try:

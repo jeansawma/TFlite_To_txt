@@ -8,6 +8,14 @@ Turn a TensorFlow Lite model into a plain-text report and an SVG network diagram
 
 ## Run locally
 
+### Windows quick start
+
+Install [Python 3.10 or newer](https://www.python.org/downloads/windows/), then extract the full project ZIP and double-click **`run.bat`** next to `app.py`. The launcher sets up `.venv`, installs dependencies and opens LiteLens in your default browser on an available local port. The first run needs internet access.
+
+Keep the command window open. If the browser doesn't open automatically, use the address printed in that window. Press **Ctrl+C** there to stop the app.
+
+### Manual setup
+
 Use Python 3.10 or newer. From the project directory, create a virtual environment and install the dependencies.
 
 ```sh
