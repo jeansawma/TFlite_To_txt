@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>LiteLens · TFLite model inspector</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm-9 5 9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+    <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 19 5-5 3 3 5-6 4 5"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="graph" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1.5"/><rect x="2" y="16" width="7" height="6" rx="1.5"/><rect x="15" y="16" width="7" height="6" rx="1.5"/><path d="M12 8v4m-6.5 4v-4h13v4"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h7l5 5v13q0 2-2 2H7q-2 0-2-2zM13 2v6h6m-10 4h6m-6 4h6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="fit" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><rect x="8" y="9" width="8" height="6" rx="1"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M4 14v6h6m-6 0 7-7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14M12 17h.01"/></symbol>
+  </svg>
+  {% macro icon(id) -%}
+  <svg aria-hidden="true" class="icon"><use href="#{{ id }}"/></svg>
+  {%- endmacro %}
+  <header>
+    <nav class="wrap">
+      <div class="brand"><img src="/static/mark.svg" width="35" height="35" alt="">LiteLens</div>
+      <span class="tagline">TFLite Model Inspector</span>
+      <button class="plain" id="guide" aria-label="Quick guide">{{ icon("help") }}<span>Quick guide</span></button>
+      <button id="open">{{ icon("upload") }}Open model</button>
+      <input id="picker" type="file" accept=".tflite" hidden>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="overview">
+      <div class="summary">
+        <div class="row"><h1 id="filename">Loading model…</h1><span id="sample" hidden>Sample</span></div>
+        <div id="stats"></div>
+      </div>
+      <div class="actions">
+        <button id="svg-download" disabled>{{ icon("image") }}Export SVG</button>
+        <button id="txt-download" class="primary" disabled>{{ icon("download") }}Download TXT</button>
+      </div>
+    </section>
+    <section class="workspace">
+      <section class="viewer">
+        <div class="toolbar">
+          <button id="show-graph" class="tab" aria-pressed="true">{{ icon("graph") }}Network graph</button>
+          <button id="show-report" class="tab" aria-pressed="false">{{ icon("file") }}Text report</button>
+          <select id="subgraphs" aria-label="Subgraph" hidden></select>
+          <button id="expand-view" class="tool" title="Expand view" aria-label="Expand view">{{ icon("expand") }}</button>
+        </div>
+        <div class="surface">
+          <div id="canvas" aria-label="Network graph">
+            <div id="drawing"></div>
+          </div>
+          <div id="zoom">
+            <button class="tool" id="zoom-out" title="Zoom out">{{ icon("minus") }}</button>
+            <button class="tool" id="scale" title="Reset zoom">100%</button>
+            <button class="tool" id="zoom-in" title="Zoom in">{{ icon("plus") }}</button>
+            <button class="tool" id="fit-view" title="Fit graph to view">{{ icon("fit") }}</button>
+          </div>
+          <pre hidden id="report" tabindex="0"></pre>
+          <button id="copy-report" hidden>{{ icon("copy") }}Copy</button>
+        </div>
+      </section>
+      <aside>
+        <div class="toolbar">{{ icon("sliders") }}Layer details
+          <button class="tool" id="previous" disabled title="Previous layer">{{ icon("prev") }}</button>
+          <button class="tool" id="next-layer" disabled title="Next layer">{{ icon("next") }}</button>
+        </div>
+        <div id="details" aria-live="polite"></div>
+      </aside>
+    </section>
+  </main>
+  <dialog id="instructions">
+    <div class="row"><h2>Using LiteLens</h2><button class="tool" id="dismiss" title="Close">{{ icon("close") }}</button></div>
+    <p><b>Open a model</b> or drop a .tflite file anywhere on the page. The Python app reads its structure without running the network. Files up to 64 MiB are processed in memory.</p>
+    <p><b>Select a layer</b> for its settings and tensors. Drag to pan, scroll to move, or use the zoom controls. Arrows show how data flows between operators. Weights and biases appear in the layer details.</p>
+    <p><b>Download TXT</b> saves the entire model report, including all subgraphs. <b>Export SVG</b> saves the current graph at full resolution.</p>
+    <button id="load-sample">{{ icon("cube") }}Load sample model</button>
+  </dialog>
+  <div id="drop" hidden>{{ icon("upload") }}Drop a .tflite model here</div>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="688" height="698"
+ viewBox="0 0 688 698" font-family="Inter,Arial,sans-serif" fill="#18253e">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+ markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M0 0L10 5 0 10z" fill="#8896ae"/></marker></defs>
+<g stroke="#8896ae" stroke-width="1.8" stroke-linejoin="round" fill="none"><path d="M344 58v5q0 10 -10 10H179q-10 0 -10 10V86" marker-end="url(#arrow)"/><path d="M344 58v5q0 10 10 10H509q10 0 10 10V86" marker-end="url(#arrow)"/><path d="M169 150V178" marker-end="url(#arrow)"/><path d="M519 150V178" marker-end="url(#arrow)"/><path d="M169 242v5q0 10 10 10H334q10 0 10 10V270" marker-end="url(#arrow)"/><path d="M519 242v5q0 10 -10 10H354q-10 0 -10 10V270" marker-end="url(#arrow)"/><path d="M344 334V362" marker-end="url(#arrow)"/><path d="M344 426V454" marker-end="url(#arrow)"/><path d="M344 518V546" marker-end="url(#arrow)"/><path d="M344 610V638" marker-end="url(#arrow)"/></g>
+<g transform="translate(216 22)">
+<rect width="256" height="36" rx="18" fill="#fff" stroke="#b8c2d1" stroke-width="1.5"/>
+<circle cx="20" cy="18" r="5" fill="#637490"/>
+<text x="34" y="23" font-size="15" font-weight="600">Input</text>
+<text x="238" y="23" font-size="14" text-anchor="end" fill="#43536c">1 × 16 × 16 × 1</text></g><g data-index="0" transform="translate(28 88)">
+<title>Layer 1 · CONV_2D</title>
+<rect width="282" height="62" rx="12" fill="#eff6ff" stroke="#9fc7ff" stroke-width="1.5"/>
+<g class="illustration" transform="translate(14 11)"><g transform="translate(20 25) scale(1.000)"><path fill="#2563df" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#579afa" d="M-17 0v4l17 9V9Z"/><path fill="#579afa" d="M-17 0 0-9 17 0 0 9Z"/></g><g transform="translate(20 18) scale(1.000)"><path fill="#2563df" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#579afa" d="M-17 0v4l17 9V9Z"/><path fill="#579afa" d="M-17 0 0-9 17 0 0 9Z"/></g><g transform="translate(20 11) scale(1.000)"><path fill="#2563df" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#579afa" d="M-17 0v4l17 9V9Z"/><path fill="#a4d1ff" d="M-17 0 0-9 17 0 0 9Z"/></g><path d="M14 5l17 9M9 8l17 9M26 5 9 14M31 8 14 17" stroke="white" fill="none" opacity=".85"/></g>
+<text x="67" y="26" font-size="18" font-weight="600" letter-spacing="-.4">Conv2D</text>
+<text x="67" y="47" font-size="14.5" fill="#46536a">1 × 14 × 14 × 2</text>
+<text x="268" y="24" font-size="13.5" font-weight="600" fill="#2563df" text-anchor="end">01</text></g><g data-index="1" transform="translate(378 88)">
+<title>Layer 2 · CONV_2D</title>
+<rect width="282" height="62" rx="12" fill="#eff6ff" stroke="#9fc7ff" stroke-width="1.5"/>
+<g class="illustration" transform="translate(14 11)"><g transform="translate(20 25) scale(1.000)"><path fill="#2563df" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#579afa" d="M-17 0v4l17 9V9Z"/><path fill="#579afa" d="M-17 0 0-9 17 0 0 9Z"/></g><g transform="translate(20 18) scale(1.000)"><path fill="#2563df" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#579afa" d="M-17 0v4l17 9V9Z"/><path fill="#579afa" d="M-17 0 0-9 17 0 0 9Z"/></g><g transform="translate(20 11) scale(1.000)"><path fill="#2563df" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#579afa" d="M-17 0v4l17 9V9Z"/><path fill="#a4d1ff" d="M-17 0 0-9 17 0 0 9Z"/></g><path d="M14 5l17 9M9 8l17 9M26 5 9 14M31 8 14 17" stroke="white" fill="none" opacity=".85"/></g>
+<text x="67" y="26" font-size="18" font-weight="600" letter-spacing="-.4">Conv2D</text>
+<text x="67" y="47" font-size="14.5" fill="#46536a">1 × 14 × 14 × 2</text>
+<text x="268" y="24" font-size="13.5" font-weight="600" fill="#2563df" text-anchor="end">02</text></g><g data-index="2" transform="translate(28 180)">
+<title>Layer 3 · MAX_POOL_2D</title>
+<rect width="282" height="62" rx="12" fill="#fff6ea" stroke="#f5c184" stroke-width="1.5"/>
+<g class="illustration" transform="translate(14 11)"><g transform="translate(20 10) scale(0.529)"><path fill="#c7660c" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#f49a35" d="M-17 0v4l17 9V9Z"/><path fill="#ffd496" d="M-17 0 0-9 17 0 0 9Z"/></g><g transform="translate(10 16) scale(0.529)"><path fill="#c7660c" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#f49a35" d="M-17 0v4l17 9V9Z"/><path fill="#f49a35" d="M-17 0 0-9 17 0 0 9Z"/></g><g transform="translate(30 16) scale(0.529)"><path fill="#c7660c" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#f49a35" d="M-17 0v4l17 9V9Z"/><path fill="#ffd496" d="M-17 0 0-9 17 0 0 9Z"/></g><g transform="translate(20 22) scale(0.529)"><path fill="#c7660c" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#f49a35" d="M-17 0v4l17 9V9Z"/><path fill="#f49a35" d="M-17 0 0-9 17 0 0 9Z"/></g></g>
+<text x="67" y="26" font-size="18" font-weight="600" letter-spacing="-.4">MaxPool2D</text>
+<text x="67" y="47" font-size="14.5" fill="#46536a">1 × 7 × 7 × 2</text>
+<text x="268" y="24" font-size="13.5" font-weight="600" fill="#c7660c" text-anchor="end">03</text></g><g data-index="3" transform="translate(378 180)">
+<title>Layer 4 · MAX_POOL_2D</title>
+<rect width="282" height="62" rx="12" fill="#fff6ea" stroke="#f5c184" stroke-width="1.5"/>
+<g class="illustration" transform="translate(14 11)"><g transform="translate(20 10) scale(0.529)"><path fill="#c7660c" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#f49a35" d="M-17 0v4l17 9V9Z"/><path fill="#ffd496" d="M-17 0 0-9 17 0 0 9Z"/></g><g transform="translate(10 16) scale(0.529)"><path fill="#c7660c" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#f49a35" d="M-17 0v4l17 9V9Z"/><path fill="#f49a35" d="M-17 0 0-9 17 0 0 9Z"/></g><g transform="translate(30 16) scale(0.529)"><path fill="#c7660c" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#f49a35" d="M-17 0v4l17 9V9Z"/><path fill="#ffd496" d="M-17 0 0-9 17 0 0 9Z"/></g><g transform="translate(20 22) scale(0.529)"><path fill="#c7660c" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#f49a35" d="M-17 0v4l17 9V9Z"/><path fill="#f49a35" d="M-17 0 0-9 17 0 0 9Z"/></g></g>
+<text x="67" y="26" font-size="18" font-weight="600" letter-spacing="-.4">MaxPool2D</text>
+<text x="67" y="47" font-size="14.5" fill="#46536a">1 × 7 × 7 × 2</text>
+<text x="268" y="24" font-size="13.5" font-weight="600" fill="#c7660c" text-anchor="end">04</text></g><g data-index="4" transform="translate(203 272)">
+<title>Layer 5 · CONCATENATION</title>
+<rect width="282" height="62" rx="12" fill="#e9faf6" stroke="#86d9ca" stroke-width="1.5"/>
+<g class="illustration" transform="translate(14 11)"><g transform="translate(20 26) scale(1.000)"><path fill="#008577" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#18b9a2" d="M-17 0v4l17 9V9Z"/><path fill="#90e9d4" d="M-17 0 0-9 17 0 0 9Z"/></g><g transform="translate(20 14) scale(1.000)"><path fill="#008577" d="M-17 0v4l17 9 17-9V0Z"/><path fill="#18b9a2" d="M-17 0v4l17 9V9Z"/><path fill="#18b9a2" d="M-17 0 0-9 17 0 0 9Z"/></g></g>
+<text x="67" y="26" font-size="18" font-weight="600" letter-spacing="-.4">Concatenation</text>
+<text x="67" y="47" font-size="14.5" fill="#46536a">1 × 7 × 7 × 4</text>
+<text x="268" y="24" font-size="13.5" font-weight="600" fill="#008577" text-anchor="end">05</text></g><g data-index="5" transform="translate(203 364)">
+<title>Layer 6 · RESHAPE</title>
+<rect width="282" height="62" rx="12" fill="#f5f0ff" stroke="#cbb1fb" stroke-width="1.5"/>
+<g class="illustration" transform="translate(14 11)"><rect x="6" y="6" width="8" height="8" rx="1.6" fill="#d1b5fc"/><rect x="6" y="16" width="8" height="8" rx="1.6" fill="#d1b5fc"/><rect x="6" y="26" width="8" height="8" rx="1.6" fill="#d1b5fc"/><rect x="16" y="6" width="8" height="8" rx="1.6" fill="#9d72ec"/><rect x="16" y="16" width="8" height="8" rx="1.6" fill="#9d72ec"/><rect x="16" y="26" width="8" height="8" rx="1.6" fill="#9d72ec"/><rect x="26" y="6" width="8" height="8" rx="1.6" fill="#7844d3"/><rect x="26" y="16" width="8" height="8" rx="1.6" fill="#7844d3"/><rect x="26" y="26" width="8" height="8" rx="1.6" fill="#7844d3"/></g>
+<text x="67" y="26" font-size="18" font-weight="600" letter-spacing="-.4">Reshape</text>
+<text x="67" y="47" font-size="14.5" fill="#46536a">1 × 196</text>
+<text x="268" y="24" font-size="13.5" font-weight="600" fill="#7844d3" text-anchor="end">06</text></g><g data-index="6" transform="translate(203 456)">
+<title>Layer 7 · FULLY_CONNECTED</title>
+<rect width="282" height="62" rx="12" fill="#fef0f6" stroke="#efaccb" stroke-width="1.5"/>
+<g class="illustration" transform="translate(14 11)"><path d="M6 12L20 5L34 12M6 12L20 20L34 12M6 12L20 35L34 12M6 28L20 5L34 28M6 28L20 20L34 28M6 28L20 35L34 28" stroke="#eb6ca6" stroke-width="1.8" fill="none"/><circle cx="6" cy="12" r="4.4" fill="#eb6ca6"/><circle cx="6" cy="28" r="4.4" fill="#eb6ca6"/><circle cx="20" cy="5" r="4.4" fill="#bd387b"/><circle cx="20" cy="20" r="4.4" fill="#bd387b"/><circle cx="20" cy="35" r="4.4" fill="#bd387b"/><circle cx="34" cy="12" r="4.4" fill="#eb6ca6"/><circle cx="34" cy="28" r="4.4" fill="#eb6ca6"/></g>
+<text x="67" y="26" font-size="18" font-weight="600" letter-spacing="-.4">Fully Connected</text>
+<text x="67" y="47" font-size="14.5" fill="#46536a">1 × 3</text>
+<text x="268" y="24" font-size="13.5" font-weight="600" fill="#bd387b" text-anchor="end">07</text></g><g data-index="7" transform="translate(203 548)">
+<title>Layer 8 · SOFTMAX</title>
+<rect width="282" height="62" rx="12" fill="#ecfaf0" stroke="#96daad" stroke-width="1.5"/>
+<g class="illustration" transform="translate(14 11)"><rect x="5" y="20" width="8" height="15" rx="2" fill="#40bf77"/><rect x="16" y="5" width="8" height="30" rx="2" fill="#16844a"/><rect x="27" y="26" width="8" height="9" rx="2" fill="#40bf77"/></g>
+<text x="67" y="26" font-size="18" font-weight="600" letter-spacing="-.4">Softmax</text>
+<text x="67" y="47" font-size="14.5" fill="#46536a">1 × 3</text>
+<text x="268" y="24" font-size="13.5" font-weight="600" fill="#16844a" text-anchor="end">08</text></g><g transform="translate(216 640)">
+<rect width="256" height="36" rx="18" fill="#fff" stroke="#b8c2d1" stroke-width="1.5"/>
+<circle cx="20" cy="18" r="5" fill="#19a574"/>
+<text x="34" y="23" font-size="15" font-weight="600">Output</text>
+<text x="238" y="23" font-size="14" text-anchor="end" fill="#43536c">1 × 3</text></g></svg>
