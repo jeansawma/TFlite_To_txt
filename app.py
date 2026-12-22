@@ -1,4 +1,4 @@
-"""LiteLens local web app and command-line converter."""
+"""LiteLens desktop application, CLI converter and optional local web interface."""
 
 import argparse
 import webbrowser
@@ -9,7 +9,7 @@ from flask import Flask, render_template, request
 from werkzeug.serving import make_server
 
 from graph import diagram
-from model import parse_model, text_report
+from model import iter_report, parse_model, text_report
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024
@@ -51,7 +51,11 @@ def convert():
         model = parse_model(data, name)
     except ValueError as exc:
         return {"error": str(exc)}, 400
-    model["report"] = text_report(model)
+    if request.args.get("report") == "full":
+        return app.response_class(iter_report(model, data), mimetype="text/plain")
+    # Avoid serializing millions of parameters in the initial web response.
+    model["preview"] = sum(t["bytes"] for g in model["subgraphs"] for t in g["tensors"]) > 256_000
+    model["report"] = text_report(model, None if model["preview"] else data)
     for graph in model["subgraphs"]:
         graph["svg"] = diagram(graph)
     return model
@@ -59,26 +63,29 @@ def convert():
 
 def export(source: Path, directory: Path):
     """Write one full report and a separate diagram per subgraph."""
-    model = parse_model(source.read_bytes(), source.name)
+    data = source.read_bytes()
+    model = parse_model(data, source.name)
     directory.mkdir(exist_ok=True, parents=True)
-    outputs = {source.stem + ".txt": text_report(model)}
+    outputs = {source.stem + ".txt": iter_report(model, data)}
     for i, graph in enumerate(model["subgraphs"]):
         suffix = f".subgraph-{i}" if len(model["subgraphs"]) > 1 else ""
-        outputs[source.stem + suffix + ".svg"] = diagram(graph)
+        outputs[source.stem + suffix + ".svg"] = [diagram(graph)]
     for filename, content in outputs.items():
         path = directory / filename
         if path.exists() and path.samefile(source):
             raise ValueError("Output would overwrite the input model.")
-        path.write_text(content, encoding="utf-8")
+        with path.open("w", encoding="utf-8", newline="\n") as out:
+            out.writelines(content)
         print(path)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Inspect TensorFlow Lite models with LiteLens.")
     parser.add_argument(
-        "model", nargs="?", type=Path, help="Model to convert. Omit to run the web app."
+        "model", nargs="?", type=Path, help="Model to convert. Omit to open the desktop window."
     )
     parser.add_argument("-o", "--output-dir", type=Path, default=Path("exports"))
+    parser.add_argument("--web", action="store_true", help="Serve the optional local web interface")
     parser.add_argument("--port", type=int, default=5000, help="Local web app port (default 5000)")
     parser.add_argument("--open-browser", action="store_true", help="Open the app in your browser")
     args = parser.parse_args()
@@ -89,8 +96,12 @@ def main():
             print(f"LiteLens is running at {url}  Press Ctrl+C to stop.", flush=True)
             Thread(target=webbrowser.open, args=(url,), daemon=True).start()
             server.serve_forever()
-    elif args.model is None:
+    elif args.model is None and args.web:
         app.run(host="127.0.0.1", port=args.port, debug=False)
+    elif args.model is None:
+        from desktop import run
+
+        raise SystemExit(run(SAMPLE))
     else:
         try:
             export(args.model, args.output_dir)

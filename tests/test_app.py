@@ -45,6 +45,16 @@ class AppTests(unittest.TestCase):
         self.assertEqual(response.get_json(), self.client.get("/api/sample").get_json())
         self.assertIn("no-store", response.headers["Cache-Control"])
 
+    def test_download_includes_stored_values(self):
+        result = self.client.post(
+            "/api/convert?report=full&name=tiny_vision.tflite", data=self.data
+        )
+        self.assertEqual(result.mimetype, "text/plain")
+        report = result.get_data(as_text=True)
+        self.assertIn("[01] CONV_2D · Weights", report)
+        self.assertIn("[0:3] 0.0, 0.0, 4.0", report)
+        self.assertEqual(self.client.get("/api/sample").get_json()["report"], report)
+
     def test_invalid_files(self):
         for payload in (b"", b"plain text", b"junkTFL3", self.data[:120], self.data[:-100]):
             with self.subTest(size=len(payload)):

@@ -2,7 +2,10 @@
 
 import math
 import struct
+from collections import defaultdict
+from collections.abc import Iterator
 
+import numpy as np
 import tflite
 from flatbuffers.number_types import Int32Flags
 
@@ -123,25 +126,30 @@ def _tensor(tensor, model, size):
         raise _InvalidModel("Tensor refers to a missing data buffer.")
     buffer = model.Buffers(tensor.Buffer())
     if buffer.DataLength():
-        # The generated accessor doesn't bounds-check the vector length.
-        # Touch its final element without making a copy of the weights.
-        buffer.Data(buffer.DataLength() - 1)
-    elif buffer.Size() and buffer.Offset() + buffer.Size() > size:
-        raise _InvalidModel("Truncated external data buffer.")
+        # Data is the first field (vtable offset 4) of the Buffer table.
+        # Keep only its position, so the model stays JSON-serializable.
+        offset = buffer._tab.Vector(buffer._tab.Offset(4))
+        length = buffer.DataLength()
+    else:
+        # Large models can store data after the FlatBuffer.
+        offset, length = buffer.Offset(), buffer.Size()
+    if length and (offset < 8 or offset + length > size):
+        raise _InvalidModel("Invalid or truncated tensor data buffer.")
 
     if max(tensor.ShapeLength(), tensor.ShapeSignatureLength()) > 32:
         raise _InvalidModel("A tensor exceeds the rank limit of 32.")
-    if tensor.ShapeSignatureLength():
-        shape = tensor.ShapeSignatureAsNumpy().tolist()
-    elif tensor.ShapeIsNone() and not tensor.HasRank():
-        shape = None
-    else:
+    shape = None
+    if not tensor.ShapeIsNone() or tensor.HasRank():
         shape = [tensor.Shape(i) for i in range(tensor.ShapeLength())]
+    signature = tensor.ShapeSignatureAsNumpy().tolist() if tensor.ShapeSignatureLength() else None
     return {
         "name": _name(tensor.Name()),
-        "shape": shape,
+        "shape": signature or shape,
         "dtype": _DTYPES.get(tensor.Type(), f"TYPE_{tensor.Type()}"),
-        "bytes": buffer.DataLength() or buffer.Size(),
+        "bytes": length,
+        "offset": offset,
+        "sparse": tensor.Sparsity() is not None,
+        **({"stored_shape": shape} if length and signature and shape is not None else {}),
         "quantization": _quantization(tensor.Quantization()),
         "variable": tensor.IsVariable(),
     }
@@ -228,13 +236,111 @@ def parse_model(data: bytes, filename: str) -> dict:
         raise ValueError("The TensorFlow Lite model is damaged or incomplete.") from exc
 
 
+_NUMERIC_TYPES = {
+    "FLOAT16",
+    "FLOAT32",
+    "FLOAT64",
+    "COMPLEX64",
+    "COMPLEX128",
+    "BOOL",
+    "INT8",
+    "INT16",
+    "INT32",
+    "INT64",
+    "UINT8",
+    "UINT16",
+    "UINT32",
+    "UINT64",
+}
+
+
+def tensor_values(data: bytes, tensor: dict) -> np.ndarray:
+    """Read a dense constant in storage order, without applying quantization."""
+    if tensor.get("sparse"):
+        raise ValueError("Sparse tensor storage is not supported.")
+    offset, length = tensor["offset"], tensor["bytes"]
+    if not length:
+        raise ValueError("No stored values. This tensor is supplied or computed at runtime.")
+    if offset < 0 or length < 0 or offset + length > len(data):
+        raise ValueError("Invalid or truncated tensor data buffer.")
+
+    kind = tensor["dtype"]
+    shape = tensor.get("stored_shape", tensor["shape"])
+    if shape is not None and any(dim < -1 for dim in shape):
+        raise ValueError("Invalid negative tensor dimension.")
+    if shape is not None and -1 in shape:
+        shape = None
+    count = math.prod(shape) if shape is not None else None
+    if kind == "INT4":
+        # Two signed values per byte, low nibble first. An odd element
+        # count leaves one unused high nibble in the final byte.
+        if count is None:
+            raise ValueError("INT4 values need a concrete tensor shape.")
+        if (count + 1) // 2 != length:
+            raise ValueError("Packed INT4 buffer size does not match the tensor shape.")
+        packed = np.frombuffer(data, dtype=np.int8, count=length, offset=offset)
+        values = np.empty(count, dtype=np.int8)
+        np.left_shift(packed, 4, out=values[::2])
+        values[::2] >>= 4
+        np.right_shift(packed[: count // 2], 4, out=values[1::2])
+    else:
+        if kind == "BFLOAT16":
+            dtype = np.dtype("<u2")
+        elif kind in _NUMERIC_TYPES:
+            dtype = np.dtype(kind.lower()).newbyteorder("<")
+        else:
+            raise ValueError(f"Decoding {kind} tensor storage is not supported.")
+        if length % dtype.itemsize or (count is not None and count * dtype.itemsize != length):
+            raise ValueError(f"Buffer size does not match {kind} and the tensor shape.")
+        values = np.frombuffer(data, dtype=dtype, count=length // dtype.itemsize, offset=offset)
+        if kind == "BFLOAT16":
+            # A bfloat16 stores the most significant half of a float32.
+            values = np.left_shift(values, 16, dtype=np.uint32).view(np.float32)
+    return values if shape is None else values.reshape(shape)
+
+
+_INPUT_ROLES = {
+    "CONV_2D": ("Input", "Weights", "Bias"),
+    "CONV_3D": ("Input", "Weights", "Bias"),
+    "DEPTHWISE_CONV_2D": ("Input", "Weights", "Bias"),
+    "FULLY_CONNECTED": ("Input", "Weights", "Bias"),
+    "TRANSPOSE_CONV": ("Output shape", "Weights", "Input", "Bias"),
+    "CONV_3D_TRANSPOSE": ("Output shape", "Weights", "Input", "Bias"),
+    "EMBEDDING_LOOKUP": ("Indices", "Weights"),
+    "RNN": ("Input", "Weights", "Recurrent weights", "Bias", "State"),
+    "UNIDIRECTIONAL_SEQUENCE_RNN": ("Input", "Weights", "Recurrent weights", "Bias", "State"),
+    "SVDF": ("Input", "Feature weights", "Time weights", "Bias", "State"),
+    "RESHAPE": ("Input", "Shape"),
+    "TRANSPOSE": ("Input", "Permutation"),
+    "MEAN": ("Input", "Axes"),
+    "PAD": ("Input", "Padding"),
+    "PADV2": ("Input", "Padding", "Pad value"),
+    "PRELU": ("Input", "Alpha"),
+    "RESIZE_BILINEAR": ("Input", "Size"),
+    "RESIZE_NEAREST_NEIGHBOR": ("Input", "Size"),
+}
+
+
+def input_role(layer: dict, position: int) -> str:
+    """Identify a zero-based operator input by its TFLite signature."""
+    roles = _INPUT_ROLES.get(layer["type"], ())
+    if layer["type"] in ("LSTM", "UNIDIRECTIONAL_SEQUENCE_LSTM"):
+        if len(layer.get("inputs", ())) == 5:
+            roles = ("Input", "Previous output", "Weights", "Bias", "Previous state")
+        elif 1 <= position <= 11 or position == 16:
+            return "Weights"
+        elif 12 <= position <= 15 or position == 17:
+            return "Bias"
+    return roles[position] if 0 <= position < len(roles) else "Input"
+
+
 def _tensor_info(tensor):
     shape = tensor["shape"]
     dims = "unknown rank" if shape is None else str(shape)
     return f"{tensor['dtype']} {dims}"
 
 
-def text_report(model: dict) -> str:
+def _summary(model: dict) -> str:
     """Describe each graph in operator order with a local tensor directory."""
     graphs = model["subgraphs"]
     lines = [
@@ -288,9 +394,79 @@ def text_report(model: dict) -> str:
             fields = [f"T{j}", tensor["name"] or "(unnamed)", _tensor_info(tensor)]
             if tensor["variable"]:
                 fields.append("variable")
+            if tensor.get("sparse"):
+                fields.append("sparse")
             if tensor["bytes"]:
                 fields.append(f"buffer {tensor['bytes']:,} bytes")
             if tensor["quantization"]:
                 fields.append(tensor["quantization"])
             lines.append(" | ".join(fields))
     return "\n".join(lines) + "\n"
+
+
+def _value_rows(values: np.ndarray) -> Iterator[str]:
+    """Format all elements without NumPy truncation or an array-sized text copy."""
+    flat = values.reshape(-1)
+    for start in range(0, flat.size, 2048):
+        block = flat[start : start + 2048]
+        # NumPy scalars use the shortest round-trip decimal for each float type.
+        strings = list(map(str, block if block.dtype.kind in "fc" else block.tolist()))
+        rows = []
+        for i in range(0, len(strings), 16):
+            row = strings[i : i + 16]
+            rows.append(f"    [{start + i}:{start + i + len(row)}] {', '.join(row)}\n")
+        yield "".join(rows)
+
+
+def iter_report(model: dict, data: bytes) -> Iterator[str]:
+    """Stream the architecture followed by all stored numeric tensor values."""
+    yield _summary(model)
+    yield (
+        "\nStored tensor values\n====================\n"
+        "Raw values before dequantization, in row-major order.\n"
+        "[start:stop] gives zero-based flat indices, excluding stop.\n"
+    )
+    seen = {}
+    for graph_id, graph in enumerate(model["subgraphs"]):
+        yield f"\nSubgraph {graph_id} · {graph['name'] or '(unnamed)'}\n"
+        uses = defaultdict(list)
+        for number, layer in enumerate(graph["layers"], start=1):
+            for pos, index in enumerate(layer["inputs"]):
+                if index >= 0 and graph["tensors"][index]["bytes"]:
+                    uses[index].append((number, pos))
+        if not any(t["bytes"] for t in graph["tensors"]):
+            yield "No stored tensor values.\n"
+        for index, tensor in enumerate(graph["tensors"]):
+            if not tensor["bytes"]:
+                continue
+            name = tensor["name"] or "(unnamed)"
+            yield f"\nT{index} | {name} | {_tensor_info(tensor)}\n"
+            for number, pos in uses[index]:
+                layer = graph["layers"][number - 1]
+                role = input_role(layer, pos)
+                yield f"    [{number:02}] {layer['type']} · {role} (input {pos})\n"
+            # Shared tensors need only one copy of a potentially large payload.
+            shape = tensor.get("stored_shape", tensor["shape"])
+            key = (
+                tensor["offset"],
+                tensor["bytes"],
+                tensor["dtype"],
+                tensor.get("sparse", False),
+                None if shape is None else tuple(shape),
+            )
+            if key in seen:
+                yield f"    Same values as {seen[key]}.\n"
+                continue
+            try:
+                values = tensor_values(data, tensor)
+            except ValueError as error:
+                yield f"    Values unavailable: {error}\n"
+                continue
+            seen[key] = f"subgraph {graph_id} T{index}"
+            yield from _value_rows(values)
+            del values
+
+
+def text_report(model: dict, data: bytes | None = None) -> str:
+    """Return just the summary, or the complete report when model bytes are supplied."""
+    return _summary(model) if data is None else "".join(iter_report(model, data))

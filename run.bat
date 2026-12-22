@@ -24,8 +24,8 @@ echo Checking LiteLens dependencies...
 "%PYTHON_EXE%" -m pip install --disable-pip-version-check -q -r requirements.txt
 if errorlevel 1 goto failed
 
-echo Starting LiteLens. Keep this window open while using the app.
-"%PYTHON_EXE%" app.py --open-browser --port 0
+echo Starting the LiteLens desktop app...
+"%PYTHON_EXE%" app.py
 if errorlevel 1 goto failed
 popd
 exit /b 0

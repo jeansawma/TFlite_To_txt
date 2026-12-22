@@ -141,20 +141,48 @@ def _layout(graph):
     return positions, edges, width, y - GAP + 22
 
 
-def _edge(start, finish, width, index):
+def edge_route(start, finish, width, index):
+    """Shared path geometry. A point means line-to, two points mean quadratic-to."""
     x, y, h = start
     u, v, _ = finish
     y += h
+    points = [(x, y)]
     if v - y > GAP:
         # Route skip connections outside intervening rows.
         inset = 5 + (index % 5) * 4
         side = inset if x + u <= width else width - inset
-        d = f"M{x} {y}v15H{side}V{v - 15}H{u}V{v - 2}"
-    elif x == u:
-        d = f"M{x} {y}V{v - 2}"
-    else:
+        r = 10 if side > x else -10
+        points.extend(
+            [
+                (x, y + 5),
+                (x, y + 15, x + r, y + 15),
+                (side - r, y + 15),
+                (side, y + 15, side, y + 25),
+                (side, v - 25),
+                (side, v - 15, side - r, v - 15),
+                (u + r, v - 15),
+                (u, v - 15, u, v - 5),
+            ]
+        )
+    elif x != u:
         r = 10 if u > x else -10
-        d = f"M{x} {y}v5q0 10 {r} 10H{u - r}q{r} 0 {r} 10V{v - 2}"
+        points.extend(
+            [
+                (x, y + 5),
+                (x, y + 15, x + r, y + 15),
+                (u - r, v - 15),
+                (u, v - 15, u, v - 5),
+            ]
+        )
+    points.append((u, v - 2))
+    return points
+
+
+def _edge(start, finish, width, index):
+    origin, *points = edge_route(start, finish, width, index)
+    d = f"M{origin[0]} {origin[1]}"
+    for p in points:
+        d += ("L" if len(p) == 2 else "Q") + " ".join(map(str, p))
     return f'<path d="{d}" marker-end="url(#arrow)"/>'
 
 
@@ -162,15 +190,21 @@ def _label(text, limit):
     return escape(text if len(text) <= limit else text[: limit - 1] + "…")
 
 
-def _node(node, position, graph):
+def node_dimensions(graph, node):
     role, i = node
-    x, y, _ = position
-    layer = graph["layers"][i] if role == "layer" else None
-    outputs = layer["outputs"] if layer else [i]
+    outputs = graph["layers"][i]["outputs"] if role == "layer" else [i]
     shape = graph["tensors"][outputs[0]]["shape"] if outputs else None
     dims = "?" if shape is None else " × ".join("?" if d < 0 else str(d) for d in shape) or "scalar"
     if len(outputs) > 1:
         dims += f"  +{len(outputs) - 1} more"
+    return dims
+
+
+def _node(node, position, graph):
+    role, i = node
+    x, y, _ = position
+    layer = graph["layers"][i] if role == "layer" else None
+    dims = node_dimensions(graph, node)
     dims = _label(dims, 24)
     if not layer:
         label = role.title() + (f" {i}" if len(graph[role + "s"]) > 1 else "")

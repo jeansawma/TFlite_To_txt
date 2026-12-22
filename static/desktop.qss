@@ -1,0 +1,40 @@
+QMainWindow, QSplitter {background:#f5f7fc;}
+QWidget {color:#192135;}
+QFrame#panel, QFrame#bar, QScrollArea, QScrollArea > QWidget > QWidget {background:white;}
+QFrame#bar {border-bottom:1px solid #dbe1ee;}
+QFrame#panel {border:1px solid #dbe1ee; border-radius:13px;}
+QLabel#brand {font-size:22px;font-weight:700;}
+QLabel#name {font-size:21px;font-weight:650;}
+QLabel#muted {color:#647085;font-size:13px;}
+QLabel#heading {font-size:16px;font-weight:600;}
+QLabel#rule {background:#e1e6f1;min-height:1px;max-height:1px;}
+QLabel#option {font-size:13px;color:#38465e;background:#f4f6fb;padding:6px 9px;border-radius:6px;}
+QLabel#tensorTitle {font-size:14px;font-weight:600;}
+QLabel#readout {font-size:13px;color:#394b67;}
+QPushButton,QComboBox {border:1px solid #d4dbe8;background:white;padding:5px 13px;min-height:26px;border-radius:8px;font-weight:550;}
+QComboBox {padding:2px 5px;font-weight:400;}
+QSpinBox {min-width:65px; min-height:27px;}
+QPushButton:hover,QComboBox:hover {background:#f3f5ff;border-color:#acb8d2;}
+QPushButton:focus,QComboBox:focus {border-color:#766af5;}
+QPushButton#primary {background:#5746e9;border-color:#493cce;color:white;}
+QPushButton#primary:hover {background:#4234ca;}
+QPushButton#tool,QPushButton#flat,QPushButton#tab {background:transparent;border-color:transparent;color:#52617d;}
+QPushButton#tool {min-width:28px;min-height:28px;padding:1px;}
+QPushButton#tab {padding:2px 8px;}
+QPushButton#tool:hover,QPushButton#flat:hover,QPushButton#tab:hover {background:#f1f3fb;}
+QPushButton#tab:checked {background:#eeecff;color:#5040d5;}
+QPushButton:disabled {color:#b9c0ce;}
+QScrollArea,QPlainTextEdit {border:0;}
+QPlainTextEdit {padding:12px;font-family:Consolas,monospace;font-size:13px;background:#fcfdff;}
+QScrollBar:vertical {width:10px;background:transparent;}
+QScrollBar:horizontal {height:10px;background:transparent;}
+QScrollBar::handle:vertical,QScrollBar::handle:horizontal {background:#c7d0e1;border-radius:4px;min-width:25px;min-height:25px;}
+QScrollBar::add-line,QScrollBar::sub-line {height:0;width:0;}
+QScrollBar::add-page,QScrollBar::sub-page {background:transparent;}
+QTreeWidget,QTableView {border:1px solid #dfe4ee;border-radius:7px;background:white;outline:0;font-size:13px;}
+QHeaderView::section,QTableCornerButton::section {background:#f4f6fa;color:#55657d;font-weight:600;font-size:12px;border:none;padding:4px 7px;min-height:19px;}
+QTreeWidget::item {border:0;height:30px;padding:0px 4px;}
+QTreeWidget::item:hover {background:#f4f5fd;}
+QTreeWidget::item:selected {color:#493ecb;background:#eeedff;font-weight:600;}
+QTableView {gridline-color:white;font-size:14px;selection-background-color:#5746e9;selection-color:white;}
+QToolTip {color:#fff;background:#253353;border:0;padding:4px;}

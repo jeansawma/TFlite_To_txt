@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const canvas = $("canvas"),
   drawing = $("drawing");
 let model,
+  sourceFile,
   graph,
   svg,
   selected,
@@ -38,11 +39,13 @@ async function load(file) {
       : fetch("/api/sample"));
     const data = await response.json();
     if (!response.ok) return notify(data.error || "Unable to read model.");
+    sourceFile = file;
     model = data;
     document.title = model.filename + " · LiteLens";
     $("filename").textContent = model.filename;
     $("filename").title = model.filename;
     $("sample").hidden = Boolean(file);
+    if (model.preview) model.report += "\nPreview only. Download TXT for the full weight values.\n";
     $("report").textContent = model.report;
     $("report").scrollTop = $("report").scrollLeft = 0;
     $("subgraphs").replaceChildren(
@@ -263,12 +266,25 @@ function download(extension, type, contents) {
   const suffix =
     extension === "svg" && model.subgraphs.length > 1 ? ".subgraph-" + $("subgraphs").value : "";
   link.download = model.filename.replace(/\.tflite$/i, "") + suffix + "." + extension;
-  link.href = URL.createObjectURL(new Blob([contents], { type }));
+  link.href = URL.createObjectURL(contents instanceof Blob ? contents : new Blob([contents], { type }));
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
-$("txt-download").onclick = () => download("txt", "text/plain;charset=utf-8", model.report);
+$("txt-download").onclick = async () => {
+  if (!model.preview) return download("txt", "text/plain;charset=utf-8", model.report);
+  const current = model;
+  try {
+    const response = await fetch("/api/convert?report=full&name=" + encodeURIComponent(current.filename), {
+      method: "POST", body: sourceFile,
+    });
+    if (!response.ok) throw new Error("Export failed");
+    const report = await response.blob();
+    if (model === current) download("txt", "text/plain;charset=utf-8", report);
+  } catch {
+    notify("Could not export the full report. Try the desktop app or CLI.");
+  }
+};
 $("svg-download").onclick = () => download("svg", "image/svg+xml;charset=utf-8", graph.svg);
 $("copy-report").onclick = async () => {
   try {
